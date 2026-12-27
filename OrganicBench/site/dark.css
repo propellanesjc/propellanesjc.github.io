@@ -1,0 +1,154 @@
+/* Loaded for screens that request the dark color scheme. */
+:root {
+  color-scheme: dark;
+  --page: #0e191e;
+  --panel: #142329;
+  --raised: #1c3036;
+  --ink: #edf8f5;
+  --text: #cfddde;
+  --muted: #a3b9bd;
+  --rule: #30444b;
+  --line-ink: #55747a;
+  --accent: #59debf;
+  --blue: #99d0ff;
+  --oxygen: #ff9788;
+  --nitrogen: #91c1ff;
+  --bond: #dfefed;
+  --on-paper: invert(1) hue-rotate(180deg);
+}
+body { color: var(--text); }
+::selection { background: #28635d; color: white; }
+:focus-visible, .cover .cover-toggle:focus-visible { outline-color: var(--accent); }
+
+/* All reaction footage uses the same atom colors and transparent backdrop. */
+.cover {
+  --wall-filter: url(#night-wall);
+  --focus-bg: #0b1b20;
+  background: #061419;
+}
+.cover:not(.banded) .wall { background: white; filter: var(--wall-filter); }
+.cover .band video { filter: var(--wall-filter); }
+.cover .large svg > g, .cover .large svg > circle:last-child { display: none; }
+.cover.banded .large { color: #51e1cb; }
+.cover.banded .large:nth-child(even) { color: #65bde7; }
+.cover::before {
+  background-image: radial-gradient(#79cfcc1a .75px, transparent 1px);
+}
+.cover .currents {
+  background:
+    radial-gradient(ellipse 65% 75% at 12% 35%, #0e97822b, transparent),
+    radial-gradient(ellipse 60% 75% at 95% 72%, #237bb330, transparent),
+    linear-gradient(90deg, #09191d, transparent 5% 95%, #09191d),
+    #0b1b211f;
+}
+.cover .currents g { opacity: 1; }
+.cover .synthesis { filter: var(--wall-filter); mix-blend-mode: normal; }
+.cover.reacting h1 svg { color: #87d6df; }
+.cover.titled h1 svg { transition: color .74s ease-in-out; }
+.cover:not(.banded) .title-haze { background: #e6f6fb; filter: invert(1) hue-rotate(180deg); }
+.cover.banded .title-haze {
+  background: radial-gradient(ellipse at 23% 55%, #10312f, transparent 38%),
+              radial-gradient(ellipse at 81% 45%, #112d39, transparent 40%), var(--focus-bg);
+}
+.theme-toggle { color: var(--accent); background: var(--panel); border-color: var(--line-ink); }
+.cover-tools .theme-toggle, .cover .language, .cover .scroll-cue {
+  background: rgb(13 33 39 / 93%);
+  box-shadow: 0 0 0 1px #78bcbb50, 0 4px 18px #0002;
+}
+.theme-toggle:hover { color: var(--ink); background: var(--raised); }
+.cover .language span { border-color: var(--line-ink); }
+.cover .language button { color: var(--muted); }
+.cover .language button[aria-pressed="true"], .cover .scroll-cue { color: var(--accent); }
+.cover .scroll-cue:is(:hover,:focus-visible) { background: var(--raised); border-color: var(--accent); }
+
+/* Navigation and reading */
+.skip-link, .language-switch, .lightbox-body, .json-view, .json-view .lightbox-close { background: var(--panel); }
+.masthead { background: rgb(14 25 30 / 94%); }
+.wordmark, .opening-question, .section-title { color: var(--ink); }
+.wordmark > span > span, .masthead nav a:is(:hover,[aria-current]),
+.opening-question em, .section-title span:first-child, .overview-replay,
+#benchmark-2 em, .key-question.is-focused em { color: var(--accent); }
+.reading-progress { background: linear-gradient(90deg, #2c988c, var(--accent)); }
+.masthead nav a::after, article h3::before { background: var(--accent); }
+.language-switch { border-color: var(--line-ink); }
+.language-switch button { color: var(--muted); }
+.language-switch button:hover, .overview-replay:hover { background: var(--raised); color: var(--ink); }
+.language-switch [aria-pressed="true"] { background: #1c443f; color: var(--accent); }
+.language-divider { color: var(--line-ink); }
+.page-scrollbar > div { background: #91b5af80; }
+.page-scrollbar > div:hover, .page-scrollbar.is-dragging > div { background: #add6ccba; }
+main::before, main::after { filter: invert(1) hue-rotate(180deg); opacity: .1; }
+.opening-question svg { stroke: #37b598; }
+#tldr, .overview-replay, .key-question { border-color: var(--line-ink); }
+.section-title::after { background: linear-gradient(90deg, #479788, var(--rule) 65%, transparent); }
+article li::marker { color: #82c7b5; }
+article code { background: var(--raised); }
+.key-question::before, .key-question::after { border-color: var(--accent); }
+.key-question.is-focused strong { color: white; }
+
+/* Preserve the figure's colored ink and animate its white masks together. */
+.examples .figure-trigger { mix-blend-mode: normal; }
+.overview, .examples img, .image-scroll > img {
+  background: white;
+  filter: var(--on-paper);
+  mix-blend-mode: screen;
+}
+.overview, .image-scroll > img[src$="Figure1.svg"] {
+  filter: var(--on-paper) brightness(1.58);
+}
+.lightbox::backdrop, .json-view::backdrop { background: rgb(2 9 12 / 82%); }
+.lightbox-close { color: var(--ink); }
+.tooltip { background: #20373cf7; box-shadow: 0 0 0 1px #65898788, 0 5px 22px #0004; }
+
+/* Data labels are dark inside bars and light above short bars. */
+.scroller { scrollbar-color: #587b81 var(--panel); }
+.scroller::-webkit-scrollbar-track { background: var(--panel); }
+.scroller::-webkit-scrollbar-thumb { background: #587b81; }
+.c0 { --paint: #84bbe3; --dark: #0c2a45; }
+.c1 { --paint: #78c6a7; --dark: #092f24; }
+.c2 { --paint: #b6a3de; --dark: #301f47; }
+.legend, .model, .probes .delta span { color: var(--text); }
+.axis::after, .model-family + .model-family::before { border-color: var(--line-ink); }
+.baseline { color: var(--blue); border-color: #8bb3ce; }
+.group.active { background: #aecde310; }
+.bar.short b { color: var(--paint); }
+.hints .delta { background: #23544b; color: #acffe2; }
+.probes .delta { border-color: var(--muted); }
+.probes .delta::after { border-top-color: var(--muted); }
+
+table, .scores figcaption, .scores thead th { color: var(--ink); }
+.scores thead th, .scores tbody tr:last-child > * { border-color: #80aba5; }
+.scores tbody tr:first-child > *, .scores tbody tr.expert > * { border-top-color: var(--line-ink); }
+.scores tbody tr + tr > * { border-top-color: var(--rule); }
+.scores td[data-tip] { --bar: #5399e149; }
+.scores td:nth-child(3) { --bar: #2ec19442; }
+.scores tr:has(.active) > * { background-color: var(--raised); }
+.scores td:nth-child(2) strong { color: #b4dfff; }
+.scores td:nth-child(3) strong { color: #93f3d7; }
+.heat td { --tone: 53 111 159; color: #e1f2ff; }
+.heat td:nth-child(n+5) { --tone: 45 122 94; color: #dcffec; }
+.heat td:nth-child(8) { --tone: 112 85 153; color: #f4ebff; }
+td:is(.active, :focus-visible) { outline-color: #90f7de; }
+
+/* Keep the formula, graph and SMILES element colors in sync. */
+.modalities :is(.notation, .structure, .graph), .molecule-stage { border-color: var(--line-ink); }
+.molecule-stage { background: radial-gradient(circle, #32474e, #192c34 64%, transparent 72%); }
+.element-C { --label: #a7ead8; --node: #193e38; --edge: #60b7a4; }
+.element-O { --label: var(--oxygen); --node: #472724; --edge: #e58675; }
+.element-N { --label: var(--nitrogen); --node: #1c3550; --edge: #76aee5; }
+.graph line { stroke: #9bb6b9; }
+.graph line.selected-bond, .graph g.partner circle, .structure circle.highlight { stroke: #ffc458; }
+.json-preview, .json-view pre { color: var(--text); }
+.json-view .lightbox-close { right: 1.25rem; }
+.json-preview { background: var(--panel); border-color: var(--rule); }
+:is(.json-preview, .json-view) .field { color: var(--blue); }
+:is(.json-preview, .json-view) .string { color: #7cdeba; }
+:is(.json-preview, .json-view) .number { color: #ffb08b; }
+.examples button[aria-selected=true] { border-color: var(--accent); }
+.examples [role=tabpanel] { background: var(--panel); border-color: var(--rule); }
+.examples [role=tabpanel] b { background: var(--raised); }
+.examples .example-answer b { background: #193c38; }
+.case-frame { color: var(--text); --correct: #54dfab; --error: #ff8078; }
+.case-layout img { filter: var(--on-paper); }
+.case-box, button.case-frame + button.case-frame::before { border-color: var(--line-ink); }
+.case-fork line, #case-arrowhead path { stroke: #93b8b2; }

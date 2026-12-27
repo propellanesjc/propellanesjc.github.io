@@ -1,5 +1,6 @@
 .cover {
   --scene: min(41dvh, 54vw, 500px);
+  --focus-bg: #f7fbf9;
   --type: min(10.8vw, 20vh, 192px);
   position: relative;
   isolation: isolate;
@@ -39,6 +40,16 @@
   z-index: -1;
 }
 .cover.ready .wall { visibility: visible; }
+.cover.banded .strip, .cover:not(.banded) .band { display: none; }
+.cover .band {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.cover .band.outer { top: 0; height: 100%; aspect-ratio: 1760 / 1040; min-width: 275%; }
+.cover .band.center { top: 40%; height: 20%; aspect-ratio: 1600 / 208; min-width: 250%; }
+.cover .band video { display: block; width: 100%; height: 100%; object-fit: fill; }
 .cover .strip {
   width: 200%;
   display: flex;
@@ -83,7 +94,6 @@
   pointer-events: none;
 }
 .cover .focus {
-  --focus-bg: #f7fbf9;
   width: 8.65em;
   height: 2.18em;
   font-size: var(--type);
@@ -128,6 +138,10 @@
   opacity: 0;
   transition: opacity .86s ease-in-out;
 }
+.cover.banded .title-haze {
+  background: radial-gradient(ellipse at 23% 55%, #dfeeed, transparent 32%),
+              radial-gradient(ellipse at 81% 45%, #e0eef6, transparent 36%), var(--focus-bg);
+}
 .cover .hero-copy {
   position: relative;
   z-index: 1;
@@ -140,12 +154,31 @@
   font-size: inherit;
   opacity: 0;
 }
+/* The flat ring's radius is 18% of the scene, or 16 of the SVG's 36 units.
+   Fade the mark and its backing together to keep the strokes solid. */
+.cover.reacting h1 { opacity: 1; }
+.cover.reacting h1 .letters { visibility: hidden; }
+.cover.reacting h1 svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--scene) * .36);
+  height: calc(var(--scene) * .405);
+  background: var(--focus-bg);
+  opacity: var(--ring-mix, 0);
+}
 .cover h1 .letters {
   mask-image: linear-gradient(90deg, black 34%, transparent 66%);
   mask-size: 320% 100%;
   mask-repeat: no-repeat;
   padding: .2em .1em .2em 0;
   margin: -.2em -.1em -.2em 0;
+}
+@media (max-width: 48rem), (pointer: coarse) and (max-height: 36rem) {
+  .cover h1 .letters { mask-image: none; will-change: transform, opacity; }
+  .cover h1 svg, .cover .focus { will-change: transform; }
+  .cover .scroll-cue { backdrop-filter: none; }
 }
 .cover .scroll-cue {
   position: absolute;
@@ -184,11 +217,13 @@
   .cover .wall, .cover .synthesis, .cover .cover-toggle { display: none; }
 }
 
-.cover .language {
+.cover-tools {
   position: absolute;
   z-index: 3;
   top: max(env(safe-area-inset-top), clamp(10px, 2.2vh, 24px));
   right: max(env(safe-area-inset-right), clamp(12px, 2.2vw, 36px));
+}
+.cover .language {
   display: flex;
   align-items: center;
   padding: 0 4px;

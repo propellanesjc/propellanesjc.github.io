@@ -3,18 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcfcf9">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcf9">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e191e">
   <title>OrganicBench</title>
   <link rel="icon" href="site/benzene.svg" type="image/svg+xml">
-  <link id="reaction-poster" rel="preload" as="image" href="images/cover/reaction-wall.webp" fetchpriority="high">
-  <link rel="stylesheet" href="site/blog.css?v=73ae4b073a">
-  <link rel="stylesheet" href="site/cover.css?v=25d6194c0d">
-  <script src="site/cover.js?v=54690841ca" defer></script>
+  <link id="reaction-poster" rel="preload" as="image" href="images/cover/reaction-wall.webp?v=7d14e3003e" media="not all and (max-width: 48rem) and (max-aspect-ratio: 3/4)" fetchpriority="high">
+  <link rel="stylesheet" href="site/blog.css?v=a8e5ef283b">
+  <link rel="stylesheet" href="site/cover.css?v=f0c6b33dd9">
+  <link id="dark-theme" rel="stylesheet" href="site/dark.css?v=4f1a240639" media="screen and (prefers-color-scheme: dark)">
+  <script>
+    // Resolve the saved preference before painting the cover.
+    (() => {
+      const key = 'organicbench-theme';
+      const sheet = document.getElementById('dark-theme');
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const colors = document.querySelectorAll('meta[name="theme-color"]');
+      const root = document.documentElement;
+      let preference;
+      try { preference = localStorage.getItem(key); } catch {}
+
+      function updateButtons() {
+        const dark = root.dataset.theme === 'dark';
+        const label = root.lang === 'zh-CN'
+          ? (dark ? '切换到浅色模式' : '切换到深色模式')
+          : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+        for (const button of document.querySelectorAll('.theme-toggle')) {
+          button.title = label;
+          button.setAttribute('aria-label', label);
+        }
+      }
+      function apply() {
+        const dark = preference === 'dark' || (preference !== 'light' && system.matches);
+        root.dataset.theme = dark ? 'dark' : 'light';
+        sheet.media = dark ? 'screen' : 'not all';
+        colors[0].media = dark ? 'not all' : 'all';
+        colors[1].media = dark ? 'all' : 'not all';
+        updateButtons();
+      }
+      apply();
+      system.addEventListener('change', apply);
+      window.addEventListener('storage', event => {
+        if (event.key !== key && event.key !== null) return;
+        preference = event.newValue;
+        apply();
+      });
+      document.addEventListener('blog-language-change', updateButtons);
+      document.addEventListener('DOMContentLoaded', () => {
+        updateButtons();
+        for (const button of document.querySelectorAll('.theme-toggle')) {
+          button.addEventListener('click', () => {
+            preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            apply();
+            try { localStorage.setItem(key, preference); } catch {}
+          });
+        }
+      });
+    })();
+  </script>
+  <script src="site/cover.js?v=60bd559c1c" defer></script>
   <script src="site/molecule.js" defer></script>
-  <script src="site/blog.js?v=71f88d2552" defer></script>
+  <script src="site/blog.js?v=9d0c82001b" defer></script>
 </head>
 <body id="top">
   <svg class="symbol-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <!-- Separate the light studio background using local brightness.
+         Apply the mask to the sharp source so highlights stay on the atoms. -->
+    <filter id="night-wall" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+      <feColorMatrix values="0 0 0 0 0
+                             0 0 0 0 0
+                             0 0 0 0 0
+                             -.62 -.62 -.26 1.5 0"/>
+      <feGaussianBlur stdDeviation="1.36"/>
+      <feComponentTransfer result="coverage">
+        <feFuncA type="table" tableValues="0 .04 .11 .17 .24 .34 .55 .79 .95 1 1 1 1 1 1 1 1 1 1 1 1"/>
+      </feComponentTransfer>
+      <feColorMatrix in="SourceGraphic" values="1.26 -.25 -.19 0 .30
+                                                 -.37 1.56 -.54 0 .43
+                                                 -.48 .41 .82 0 .47
+                                                 0 0 0 1 0"/>
+      <feComposite in2="coverage" operator="in"/>
+    </filter>
+    <symbol id="light-icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+    </symbol>
+    <symbol id="dark-icon" viewBox="0 0 24 24">
+      <path d="M20.6 14.4A9 9 0 0 1 9.6 3.4a9 9 0 1 0 11 11Z"/>
+    </symbol>
     <filter id="structure-ink" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values="0 0 0 0 0
                                           0 0 0 0 0
@@ -45,10 +121,17 @@
     </div>
     <div class="reading-progress" aria-hidden="true"></div>
   </header>
-  <div data-i18n="{&quot;aria-label&quot;:&quot;语言&quot;}" class="language-switch" role="group" aria-label="Language">
-    <button type="button" lang="zh-CN" aria-label="中文" aria-pressed="false">ZH</button>
-    <span class="language-divider" aria-hidden="true">|</span>
-    <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+  <div class="reader-tools">
+    <button type="button" class="theme-toggle" aria-label="Switch theme">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <use href="#light-icon"/><use href="#dark-icon"/>
+      </svg>
+    </button>
+    <div data-i18n="{&quot;aria-label&quot;:&quot;语言&quot;}" class="language-switch" role="group" aria-label="Language">
+      <button type="button" lang="zh-CN" aria-label="中文" aria-pressed="false">ZH</button>
+      <span class="language-divider" aria-hidden="true">|</span>
+      <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    </div>
   </div>
   <template id="cover-scope">
     <svg viewBox="-200 -200 400 400" fill="none" stroke="currentColor" aria-hidden="true">
@@ -79,11 +162,20 @@
 
       <div class="wall" aria-hidden="true"></div>
       <div class="focus" aria-hidden="true"></div>
-      <video class="synthesis" muted playsinline preload="auto" aria-hidden="true" src="images/cover/benzene-title.mp4?v=2"></video>
-      <div data-i18n="{&quot;aria-label&quot;:&quot;语言&quot;}" class="language" role="group" aria-label="Language">
-        <button type="button" lang="zh-CN" aria-label="中文" aria-pressed="false">ZH</button>
-        <span aria-hidden="true"></span>
-        <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+      <video class="synthesis" muted playsinline preload="auto" aria-hidden="true"
+             data-src="images/cover/benzene-title.mp4?v=d4d2427a37"
+             data-frames="images/cover/benzene-frames.webp?v=8890fdda43"></video>
+      <div class="cover-tools">
+        <button type="button" class="theme-toggle" aria-label="Switch theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <use href="#light-icon"/><use href="#dark-icon"/>
+          </svg>
+        </button>
+        <div data-i18n="{&quot;aria-label&quot;:&quot;语言&quot;}" class="language" role="group" aria-label="Language">
+          <button type="button" lang="zh-CN" aria-label="中文" aria-pressed="false">ZH</button>
+          <span aria-hidden="true"></span>
+          <button type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        </div>
       </div>
       <div class="hero-copy" lang="en">
         <h1 class="wordmark" aria-label="OrganicBench">
@@ -97,8 +189,8 @@
         </svg>
       </a>
       <video hidden loop muted playsinline preload="none"
-             data-src="images/cover/reaction-wall.mp4?v=2bc8118a86"
-             data-compact-src="images/cover/reaction-wall-1344.mp4?v=6af2a740cb"></video>
+             data-src="images/cover/reaction-wall.mp4?v=ed72ab4423"
+             data-compact-src="images/cover/reaction-wall-1344.mp4?v=4ac43fba26"></video>
     </div>
     <article id="article" tabindex="-1">
       <p class="opening-question" lang="en">Can LLMs <em>Reason Like Chemists?<svg aria-hidden="true" viewBox="0 0 600 104" preserveAspectRatio="none"><path pathLength="1" d="M382 14 C303 5 127 9 49 23 C-16 35 -9 79 66 89 C155 102 329 97 444 91 C541 86 608 74 592 41 C577 9 416 3 315 7 Q253 9 204 18"/></svg></em></p>
@@ -156,31 +248,31 @@
       <div class="structure"><b data-i18n="{&quot;text&quot;:&quot;图像&quot;}">Image</b>
         <svg data-i18n="{&quot;aria-label&quot;:&quot;对乙酰氨基酚结构式&quot;}" viewBox="0 0 340 196" role="img" aria-label="Structural formula of acetaminophen">
           
-<path class='bond-0 atom-0 atom-1' d='M 27.2,108.9 L 73.6,96.5' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-1 atom-1 atom-2' d='M 76.5,99.4 L 81.9,79.5' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-1 atom-1 atom-2' d='M 81.9,79.5 L 87.2,59.7' style='fill:none;fill-rule:evenodd;stroke:#BF3326;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-1 atom-1 atom-2' d='M 69.6,97.5 L 74.9,77.7' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-1 atom-1 atom-2' d='M 74.9,77.7 L 80.2,57.8' style='fill:none;fill-rule:evenodd;stroke:#BF3326;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-2 atom-1 atom-3' d='M 73.6,96.5 L 87.2,110.1' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-2 atom-1 atom-3' d='M 87.2,110.1 L 100.8,123.7' style='fill:none;fill-rule:evenodd;stroke:#1E59A8;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-3 atom-3 atom-4' d='M 114.3,128.6 L 134.1,123.3' style='fill:none;fill-rule:evenodd;stroke:#1E59A8;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-3 atom-3 atom-4' d='M 134.1,123.3 L 154.0,118.0' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-4 atom-4 atom-5' d='M 154.0,118.0 L 166.4,71.6' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-5 atom-5 atom-6' d='M 166.4,71.6 L 212.8,59.2' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-5 atom-5 atom-6' d='M 172.3,77.5 L 210.7,67.2' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-6 atom-6 atom-7' d='M 212.8,59.2 L 246.8,93.1' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-7 atom-7 atom-8' d='M 246.8,93.1 L 266.1,88.0' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-7 atom-7 atom-8' d='M 266.1,88.0 L 285.4,82.8' style='fill:none;fill-rule:evenodd;stroke:#BF3326;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-8 atom-7 atom-9' d='M 246.8,93.1 L 234.4,139.5' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-8 atom-7 atom-9' d='M 238.7,95.3 L 228.5,133.6' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-9 atom-9 atom-10' d='M 234.4,139.5 L 187.9,152.0' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-10 atom-10 atom-4' d='M 187.9,152.0 L 154.0,118.0' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path class='bond-10 atom-10 atom-4' d='M 190.1,143.9 L 162.0,115.8' style='fill:none;fill-rule:evenodd;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
-<path d='M 71.3,97.1 L 73.6,96.5 L 74.3,97.1' style='fill:none;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
-<path d='M 165.8,73.9 L 166.4,71.6 L 168.7,71.0' style='fill:none;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
-<path d='M 210.5,59.8 L 212.8,59.2 L 214.5,60.8' style='fill:none;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
-<path d='M 235.0,137.2 L 234.4,139.5 L 232.0,140.1' style='fill:none;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
-<path d='M 190.3,151.3 L 187.9,152.0 L 186.3,150.3' style='fill:none;stroke:#162B28;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='bond-0 atom-0 atom-1' d='M 27.2,108.9 L 73.6,96.5' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 76.5,99.4 L 81.9,79.5' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 81.9,79.5 L 87.2,59.7' style='fill:none;fill-rule:evenodd;stroke:var(--oxygen, #BF3326);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 69.6,97.5 L 74.9,77.7' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-1 atom-2' d='M 74.9,77.7 L 80.2,57.8' style='fill:none;fill-rule:evenodd;stroke:var(--oxygen, #BF3326);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 73.6,96.5 L 87.2,110.1' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-1 atom-3' d='M 87.2,110.1 L 100.8,123.7' style='fill:none;fill-rule:evenodd;stroke:var(--nitrogen, #1E59A8);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 114.3,128.6 L 134.1,123.3' style='fill:none;fill-rule:evenodd;stroke:var(--nitrogen, #1E59A8);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-3 atom-4' d='M 134.1,123.3 L 154.0,118.0' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-4 atom-5' d='M 154.0,118.0 L 166.4,71.6' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 166.4,71.6 L 212.8,59.2' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-5 atom-6' d='M 172.3,77.5 L 210.7,67.2' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-6 atom-6 atom-7' d='M 212.8,59.2 L 246.8,93.1' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-7 atom-7 atom-8' d='M 246.8,93.1 L 266.1,88.0' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-7 atom-7 atom-8' d='M 266.1,88.0 L 285.4,82.8' style='fill:none;fill-rule:evenodd;stroke:var(--oxygen, #BF3326);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-8 atom-7 atom-9' d='M 246.8,93.1 L 234.4,139.5' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-8 atom-7 atom-9' d='M 238.7,95.3 L 228.5,133.6' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-9 atom-9 atom-10' d='M 234.4,139.5 L 187.9,152.0' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-10 atom-10 atom-4' d='M 187.9,152.0 L 154.0,118.0' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-10 atom-10 atom-4' d='M 190.1,143.9 L 162.0,115.8' style='fill:none;fill-rule:evenodd;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 71.3,97.1 L 73.6,96.5 L 74.3,97.1' style='fill:none;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 165.8,73.9 L 166.4,71.6 L 168.7,71.0' style='fill:none;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 210.5,59.8 L 212.8,59.2 L 214.5,60.8' style='fill:none;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 235.0,137.2 L 234.4,139.5 L 232.0,140.1' style='fill:none;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 190.3,151.3 L 187.9,152.0 L 186.3,150.3' style='fill:none;stroke:var(--bond, #162B28);stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
 <path class='atom-2' d='M 79.8 50.1
 Q 79.8 46.8, 81.4 45.0
 Q 83.0 43.2, 86.0 43.2
@@ -199,7 +291,7 @@ Q 84.0 44.7, 82.8 46.1
 Q 81.7 47.4, 81.7 50.1
 Q 81.7 52.8, 82.8 54.2
 Q 84.0 55.6, 86.0 55.6
-' fill='#BF3326'/>
+' fill='var(--oxygen, #BF3326)'/>
 <path class='atom-3' d='M 104.6 123.6
 L 109.0 130.8
 Q 109.5 131.5, 110.2 132.8
@@ -215,7 +307,7 @@ L 104.2 137.2
 L 102.4 137.2
 L 102.4 123.6
 L 104.6 123.6
-' fill='#1E59A8'/>
+' fill='var(--nitrogen, #1E59A8)'/>
 <path class='atom-3' d='M 102.3 138.6
 L 104.1 138.6
 L 104.1 144.4
@@ -229,7 +321,7 @@ L 104.1 145.9
 L 104.1 152.2
 L 102.3 152.2
 L 102.3 138.6
-' fill='#1E59A8'/>
+' fill='var(--nitrogen, #1E59A8)'/>
 <path class='atom-8' d='M 286.9 80.7
 Q 286.9 77.5, 288.6 75.6
 Q 290.2 73.8, 293.2 73.8
@@ -248,7 +340,7 @@ Q 291.1 75.3, 290.0 76.7
 Q 288.9 78.0, 288.9 80.7
 Q 288.9 83.5, 290.0 84.9
 Q 291.1 86.2, 293.2 86.2
-' fill='#BF3326'/>
+' fill='var(--oxygen, #BF3326)'/>
 <path class='atom-8' d='M 301.6 74.0
 L 303.4 74.0
 L 303.4 79.7
@@ -262,7 +354,7 @@ L 303.4 81.3
 L 303.4 87.6
 L 301.6 87.6
 L 301.6 74.0
-' fill='#BF3326'/>
+' fill='var(--oxygen, #BF3326)'/>
 <circle data-atom="0" cx="27.20" cy="108.89" r="19"/><circle data-atom="1" cx="73.60" cy="96.45" r="19"/><circle data-atom="2" cx="86.04" cy="50.05" r="19"/><circle data-atom="3" cx="107.57" cy="130.42" r="19"/><circle data-atom="4" cx="153.98" cy="117.99" r="19"/><circle data-atom="5" cx="166.41" cy="71.58" r="19"/><circle data-atom="6" cx="212.82" cy="59.15" r="19"/><circle data-atom="7" cx="246.79" cy="93.12" r="19"/><circle data-atom="8" cx="293.19" cy="80.69" r="19"/><circle data-atom="9" cx="234.35" cy="139.53" r="19"/><circle data-atom="10" cx="187.95" cy="151.96" r="19"/>
         </svg>
       </div>

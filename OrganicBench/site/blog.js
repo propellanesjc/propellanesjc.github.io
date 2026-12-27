@@ -218,6 +218,19 @@ const links = [...masthead.querySelectorAll('nav a')];
 const sections = links.map(link => document.querySelector(link.hash));
 let framePending = false;
 
+// Keep reading space clear on phones. Scrolling back up reveals the switch.
+const readerTools = document.querySelector('.reader-tools');
+const narrowScreen = matchMedia('(max-width: 48rem), (pointer: coarse) and (max-height: 36rem)');
+let lastScroll = scrollY, switchTimeout;
+function updateLanguageSwitch() {
+  if (!narrowScreen.matches || Math.abs(scrollY - lastScroll) < 8) return;
+  const reveal = scrollY < lastScroll && !masthead.inert;
+  lastScroll = scrollY;
+  readerTools.classList.toggle('is-shown', reveal);
+  clearTimeout(switchTimeout);
+  if (reveal) switchTimeout = setTimeout(() => readerTools.classList.remove('is-shown'), 2600);
+}
+
 const pageBar = document.querySelector('.page-scrollbar');
 const pageThumb = pageBar.firstElementChild;
 let grabOffset = null;
@@ -265,6 +278,7 @@ function refreshReadingPosition() {
   pageThumb.style.height = height + 'px';
   pageThumb.style.transform = 'translateY(' + ratio * (innerHeight - height) + 'px)';
   masthead.inert = heroCopy.getBoundingClientRect().bottom > 0;
+  updateLanguageSwitch();
   const current = ratio >= .999 ? sections.at(-1) :
     sections.filter(section => section.getBoundingClientRect().top < innerHeight * .27).at(-1) || sections[0];
   for (const link of links) {
