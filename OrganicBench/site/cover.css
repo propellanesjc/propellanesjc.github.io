@@ -1,0 +1,238 @@
+.cover {
+  --scene: min(41dvh, 54vw, 500px);
+  --type: min(10.8vw, 20vh, 192px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  background: #fff;
+}
+.cover::before, .cover .currents, .cover .wall {
+  position: absolute;
+  inset: 0;
+}
+.cover::before {
+  content: "";
+  background: radial-gradient(#12615724 .75px, transparent 1px) center / 22px 22px;
+  mask-image: linear-gradient(115deg, #000, #0004 45%, #000);
+}
+/* Tint the light video backgrounds in one static layer. Each moving strip
+   can then be composited normally, with a soft fade at the viewport edges. */
+.cover .currents {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 75% at 12% 34%, #009f7718, transparent),
+    radial-gradient(ellipse 58% 70% at 93% 72%, #208bd81a, transparent),
+    linear-gradient(90deg, #f4f9f8, transparent 4.5% 95.5%, #f4f9f8),
+    radial-gradient(ellipse at center, #36957906, #01786a0e);
+}
+.cover .currents g { opacity: .75; }
+.cover .wall {
+  display: grid;
+  grid-template-rows: 2fr 1fr 2fr;
+  visibility: hidden;
+  z-index: -1;
+}
+.cover.ready .wall { visibility: visible; }
+.cover .strip {
+  width: 200%;
+  display: flex;
+  min-height: 0;
+  will-change: transform;
+}
+.cover .field {
+  position: relative;
+  width: 50%;
+}
+.cover .reaction {
+  position: absolute;
+}
+.cover .large {
+  color: #25897f;
+}
+.cover .crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.cover .large:nth-child(even) { color: #287fa2; }
+.cover .large svg {
+  position: absolute;
+  z-index: 1;
+  background: radial-gradient(closest-side, #19b79c0e, transparent);
+  opacity: .75;
+  width: 121%;
+  height: 121%;
+  inset: -10.5%;
+}
+.cover .crop canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--angle, 0deg));
+}
+/* Focus first on the three ethyne molecules, then widen to the full name. */
+.cover .focus, .cover .synthesis {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.cover .focus {
+  --focus-bg: #f7fbf9;
+  width: 8.65em;
+  height: 2.18em;
+  font-size: var(--type);
+  transition: opacity .6s ease;
+}
+.cover.reacting .focus {
+  width: calc(var(--scene) * 1.68);
+  height: calc(var(--scene) * 1.68);
+}
+/* Keep the same tint under the video, the SVG and the final title. */
+.cover .focus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--focus-bg);
+  mask-image: radial-gradient(closest-side, black 54%, #000d 64%, transparent 99%);
+  opacity: 0;
+}
+.cover.reacting .focus::before { opacity: 1; }
+.cover.titled .focus::before { transition: opacity .78s .46s ease-in-out; }
+.cover.reacting .focus, .cover.titled .focus, .cover.reacting .synthesis { opacity: 1; }
+.cover .synthesis {
+  width: var(--scene);
+  aspect-ratio: 1;
+  visibility: hidden;
+  mix-blend-mode: multiply;
+  mask-image: radial-gradient(closest-side, black 85%, transparent);
+  z-index: 1;
+}
+.cover.reacting .synthesis { visibility: visible; transition: opacity .48s .13s ease; }
+/* Only the region directly beneath the wordmark goes out of focus. */
+.cover .title-haze {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--focus-bg);
+  mask-image: linear-gradient(90deg, transparent, black 14%, black 86%, transparent),
+              linear-gradient(transparent, black 27%, black 73%, transparent);
+  mask-composite: intersect;
+  opacity: 0;
+  transition: opacity .86s ease-in-out;
+}
+.cover .hero-copy {
+  position: relative;
+  z-index: 1;
+  font-size: var(--type);
+  pointer-events: none;
+}
+.cover h1 {
+  margin: 0;
+  justify-content: center;
+  font-size: inherit;
+  opacity: 0;
+}
+.cover h1 .letters {
+  mask-image: linear-gradient(90deg, black 34%, transparent 66%);
+  mask-size: 320% 100%;
+  mask-repeat: no-repeat;
+  padding: .2em .1em .2em 0;
+  margin: -.2em -.1em -.2em 0;
+}
+.cover .scroll-cue {
+  position: absolute;
+  z-index: 3;
+  bottom: max(env(safe-area-inset-bottom), clamp(14px, 4vh, 46px));
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 5.8vh, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #07594e;
+  background: rgb(247 251 249 / 88%);
+  border: 1px solid #3676654a;
+  box-shadow: 0 4px 20px #08383212;
+  backdrop-filter: blur(8px);
+  visibility: hidden;
+  transition: background .2s, border-color .2s;
+}
+.cover .scroll-cue:is(:hover,:focus-visible) { background: white; border-color: #00856f; }
+.cover.titled .title-haze, .cover.titled h1 { opacity: 1; }
+.cover.titled .scroll-cue { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover.titled .scroll-cue { animation: cue-in .56s 1.65s ease-out backwards; }
+  .cover.titled .scroll-cue svg { animation: cue-dip 1.95s 2.15s ease-in-out 3; }
+}
+@keyframes cue-in {
+  from { visibility: hidden; opacity: 0; transform: translateY(-7px); }
+}
+@keyframes cue-dip {
+  0%, 55%, 100% { transform: translateY(0); }
+  28% { transform: translateY(4px); }
+}
+@media (scripting: none), print {
+  .cover h1 { opacity: 1; }
+  .cover .scroll-cue { visibility: visible; }
+  .cover .wall, .cover .synthesis, .cover .cover-toggle { display: none; }
+}
+
+.cover .language {
+  position: absolute;
+  z-index: 3;
+  top: max(env(safe-area-inset-top), clamp(10px, 2.2vh, 24px));
+  right: max(env(safe-area-inset-right), clamp(12px, 2.2vw, 36px));
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-radius: 18px;
+  background: rgb(245 251 249 / 93%);
+}
+.cover .language span { height: 13px; border-left: 1px solid #17564e38; }
+.cover .language button {
+  font: inherit;
+  min-height: 34px;
+  padding: 0 9px;
+  cursor: pointer;
+  border: 0;
+  color: #426f69;
+  background: transparent;
+}
+.cover .language button[aria-pressed="true"] {
+  color: #083832;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #00856f;
+}
+.cover .cover-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cover .cover-toggle:focus-visible { outline: 2px solid #00856f; outline-offset: -4px; }
+@media (max-aspect-ratio: 6/5) {
+  .cover .strip { width: 280%; }
+  .cover .middle { width: 240%; }
+  .cover { --type: 12.5vw; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .cover .strip { width: calc(1400% / 3); }
+  .cover .middle { width: 400%; }
+  .cover { --type: 13vw; }
+  .cover .focus { height: max(2.5em, 7rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover .title-haze, .cover .focus, .cover.titled .focus::before { transition: none; }
+}
